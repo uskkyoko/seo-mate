@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "SEOMate",
+  "version": "1.0",
+  "description": "AI-powered tool that instantly generates SEO-optimized meta titles, descriptions, tags, and more for images and web content. Streamline your workflow and improve search rankings.",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus", 
+    "clipboardWrite",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.openai.com/", 
+    "https://api.myextension.com/",
+    "http://127.0.0.1:8000/*", 
+    "http://localhost:8000/*" 
+  ]
+}

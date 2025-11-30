@@ -1,0 +1,12 @@
+fastapi
+langchain
+langchain-openai
+pydantic
+langsmith
+dotenv
+httpx
+stripe
+sqlalchemy
+alembic
+psycopg2
+python-multipart

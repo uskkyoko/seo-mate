@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+
+<head>
+  <title>SEO Asset Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <main>
+    <!-- Header -->
+    <div class="header-section">
+      <h2>SEO Asset Generator</h2>
+      <p id="context-hint">Select an image to begin.</p>
+      <img id="image-preview" alt="Selected image preview">
+    </div>
+
+    <!-- Options Form -->
+    <form id="options-form" class="glass-panel">
+      <fieldset>
+        <label>
+          <span>Meta Title</span>
+          <input type="checkbox" id="option-title" checked>
+        </label>
+        <label>
+          <span>Meta Description</span>
+          <input type="checkbox" id="option-description" checked>
+        </label>
+        <label>
+          <span>Alt Text</span>
+          <input type="checkbox" id="option-alt-text" checked>
+        </label>
+        <label>
+          <span>File Name</span>
+          <input type="checkbox" id="option-file-name" checked>
+        </label>
+        <label>
+          <span>SEO Tags</span>
+          <input type="checkbox" id="option-tags" checked>
+        </label>
+        <label>
+          <span>Tag Count</span>
+          <div class="input-wrapper">
+            <input type="number" id="tag-count" min="1" max="30" value="5">
+          </div>
+        </label>
+      </fieldset>
+      <button type="submit" id="generate">Generate Assets</button>
+    </form>
+
+    <div id="status"></div>
+
+    <!-- Upgrade Banner (Hidden by default) -->
+    <div id="upgrade-container" class="glass-panel" style="display: none; background: rgba(255, 247, 237, 0.95); border: 1px solid #fdba74;">
+      <h4 style="margin: 0 0 4px 0; color: #c2410c; font-size: 0.9rem;">Free Limit Reached</h4>
+      <p style="margin: 0 0 12px 0; font-size: 0.8rem; color: #9a3412;">You've used your 5 free credits this month.</p>
+      <button id="upgrade-btn" style="background: #f97316; color: white; width: 100%;">⚡ Upgrade to Unlimited</button>
+    </div>
+
+    <!-- Results Area -->
+    <section id="results" class="glass-panel">
+      <div class="result-block" id="title-block" hidden>
+        <h4>Meta Title</h4>
+        <p id="title-result"></p>
+      </div>
+      <div class="result-block" id="description-block" hidden>
+        <h4>Meta Description</h4>
+        <p id="description-result"></p>
+      </div>
+      <div class="result-block" id="alt-text-block" hidden>
+        <h4>Alt Text</h4>
+        <p id="alt-text-result"></p>
+      </div>
+      <div class="result-block" id="file-name-block" hidden>
+        <h4>File Name</h4>
+        <p id="file-name-result"></p>
+      </div>
+      <div class="result-block" id="tags-block" hidden>
+        <h4>SEO Tags</h4>
+        <ul id="tags-result"></ul>
+      </div>
+      <button type="button" id="copy">Copy All to Clipboard</button>
+    </section>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
