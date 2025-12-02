@@ -13,3 +13,4 @@ python-multipart
 slowapi
 uvicorn[standard]
 python-dateutil
+gunicorn
