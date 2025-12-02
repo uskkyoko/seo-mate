@@ -17,9 +17,9 @@
     "storage"
   ],
   "host_permissions": [
-    "https://api.openai.com/", 
-    "https://api.myextension.com/",
-    "http://127.0.0.1:8000/*", 
-    "http://localhost:8000/*" 
+    "https://api.openai.com/",
+    "https://api.myextension.com/*",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*"
   ]
 }

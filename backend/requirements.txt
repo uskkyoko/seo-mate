@@ -10,3 +10,6 @@ sqlalchemy
 alembic
 psycopg2
 python-multipart
+slowapi
+uvicorn[standard]
+python-dateutil

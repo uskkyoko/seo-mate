@@ -13,14 +13,8 @@ class User(Base):
     # 1. ID: String (UUID)
     id: Mapped[str] = mapped_column(String, primary_key=True)
     
-    # 2. Plan: Defaults to 'free'
-    plan: Mapped[str] = mapped_column(String(20), default="free", nullable=False)
-    
-    # 3. Usage: Defaults to 0
-    usage: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    
-    # 4. Month: String "YYYY-MM"
-    month: Mapped[str] = mapped_column(String(7), nullable=False)
+    # 2. Credits: Total credits available (starts with 5 free credits, can buy more)
+    credits: Mapped[int] = mapped_column(Integer, default=5, nullable=False)
 
-    # 5. Stripe Customer ID: Optional String
+    # 3. Stripe Customer ID: Optional String (for tracking purchases)
     stripe_customer_id: Mapped[Optional[str]] = mapped_column(String, nullable=True)

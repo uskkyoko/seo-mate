@@ -13,7 +13,9 @@
   <main>
     <!-- Header -->
     <div class="header-section">
-      <h2>SEO Asset Generator</h2>
+      <div class="title-row">
+        <h2>SEOMate</h2>
+      </div>
       <p id="context-hint">Select an image to begin.</p>
       <img id="image-preview" alt="Selected image preview">
     </div>
@@ -53,11 +55,21 @@
 
     <div id="status"></div>
 
-    <!-- Upgrade Banner (Hidden by default) -->
+    <!-- Upgrade Banner -->
     <div id="upgrade-container" class="glass-panel" style="display: none; background: rgba(255, 247, 237, 0.95); border: 1px solid #fdba74;">
       <h4 style="margin: 0 0 4px 0; color: #c2410c; font-size: 0.9rem;">Free Limit Reached</h4>
       <p style="margin: 0 0 12px 0; font-size: 0.8rem; color: #9a3412;">You've used your 5 free credits this month.</p>
-      <button id="upgrade-btn" style="background: #f97316; color: white; width: 100%;">⚡ Upgrade to Unlimited</button>
+      
+      <!-- FAIL-SAFE: Manual User ID -->
+      <div style="background: rgba(255,255,255,0.5); padding: 8px; border-radius: 8px; margin-bottom: 12px; border: 1px dashed #fdba74;">
+        <p style="margin: 0 0 4px 0; font-size: 0.7rem; color: #c2410c; font-weight: 600;">YOUR USER ID (Required at checkout):</p>
+        <div style="display: flex; gap: 6px;">
+          <input type="text" id="user-id-display" readonly style="flex: 1; font-size: 0.75rem; padding: 4px; border: 1px solid #fdba74; border-radius: 4px; color: #7c2d12; background: #fff;">
+          <button id="copy-id-btn" type="button" style="width: auto; padding: 4px 8px; font-size: 0.75rem; background: #fff; color: #c2410c; border: 1px solid #fdba74; cursor: pointer;">Copy</button>
+        </div>
+      </div>
+
+      <button id="upgrade-btn" style="background: linear-gradient(135deg, #FFD700 0%, #FDB931 100%); color: white; width: 100%; margin-bottom: 12px;">Upgrade to Pro</button>
     </div>
 
     <!-- Results Area -->

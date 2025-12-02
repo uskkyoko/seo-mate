@@ -1,40 +1,58 @@
 :root {
-  --primary-color: #797ad0;
+  --primary-color: #797ad0; /* Indigo */
   --primary-hover: #615daf;
   --glass-bg: rgba(255, 255, 255, 0.65);
   --glass-border: rgba(255, 255, 255, 0.5);
   --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
   --text-main: #1e293b;
   --text-muted: #64748b;
+  --badge-bg: #e2e8f0; 
+  --badge-text: #64748b;
 }
 
 html {
-  border-radius: 24px;
-  overflow: hidden;
-}
-
-body {
-  font-family: 'Inter', sans-serif;
-  width: 380px;
-  margin: 0;
-  padding: 16px;
-  color: var(--text-main);
-  background: linear-gradient(135deg, #dfd9ea 0%, #e6f2ff 100%);
-  min-height: 400px;
   overflow: hidden;
   border-radius: 24px;
+  width: 400px;
 }
 
 button{
   font-family: 'Inter', sans-serif;
 }
 
-/* Hide scrollbar */
-::-webkit-scrollbar {
-  display: none;
+body {
+  font-family: 'Inter', sans-serif;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  box-sizing: border-box; /* Ensures padding doesn't break width */
+  color: var(--text-main);
+  background: linear-gradient(135deg, #faf6ff 0%, #e6f2ff 100%);
+  
+  /* Height Settings */
+  min-height: 400px;
+  max-height: 590px; /* Chrome limits popups to ~600px */
+  
+  border-radius: 0; 
 }
 
-/* Common Glass Panel Style */
+
+::-webkit-scrollbar-track {
+  background: transparent; 
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2); 
+  border-radius: 10px;
+  border: 2px solid transparent; /* Creates padding around the thumb */
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.4); 
+}
+
+/* --- Common Glass Panel Style --- */
 .glass-panel {
   background: var(--glass-bg);
   backdrop-filter: blur(12px);
@@ -46,12 +64,60 @@ button{
   margin-bottom: 8px;
 }
 
-h1 {
+/* --- Title Row & Pro Badge --- */
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Space between text and badge */
+  margin-bottom: 16px;
+}
+
+.title-row h2 {
+  margin: 0; /* Remove default margin so it aligns with badge */
+}
+
+.pro-badge {
+  display: none;
+  background: linear-gradient(135deg, #FFD700 0%, #FDB931 100%); /* Gold Gradient */
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 5px rgba(253, 186, 116, 0.4);
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* Header Section relative for badge positioning */
+.header-section {
+  text-align: left;
+  position: relative;
+  padding-top: 4px;
+}
+
+/* --- PRO BADGE --- */
+.pro-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 12px;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(255,255,255,0.5);
+  display: none; 
+}
+
+h2 {
   margin: 4px 0 12px 0;
   font-size: 1.4rem;
   font-weight: 800;
   text-align: center;
-  background: linear-gradient(135deg, var(--text-main) 0%, var(--primary-color) 100%);
+  background: linear-gradient(135deg, var(--primary-hover) 0%, var(--primary-color) 100%);
   background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: -0.03em;
@@ -60,10 +126,10 @@ h1 {
 main {
   display: flex;
   flex-direction: column;
-  gap: 8px; 
+  gap: 8px;
 }
 
-/* Image Preview */
+/* --- Image Preview --- */
 #image-preview {
   width: 100%;
   max-height: 120px;
@@ -83,7 +149,7 @@ main {
   border-radius: 12px;
 }
 
-/* Form Styling */
+/* --- Form Styling --- */
 form {
   display: flex;
   flex-direction: column;
@@ -121,7 +187,7 @@ fieldset:has(#option-tags:not(:checked)) label:has(#tag-count) {
   display: none;
 }
 
-/* Toggle Switch for Checkboxes */
+/* Modern Toggle Switch for Checkboxes */
 input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
@@ -192,7 +258,7 @@ button:active {
 }
 
 #generate {
-  background: linear-gradient(135deg, var(--primary-color), #a6afff);
+  background-color: var(--primary-color);
   color: white;
   box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
   margin-top: 4px;
@@ -231,6 +297,7 @@ button:active {
   display: none;
   flex-direction: column;
   gap: 8px;
+  padding-bottom: 20px; /* Extra padding at bottom so last item isn't flush */
 }
 
 .result-block {

@@ -15,7 +15,10 @@ dependencies = [
     "ngrok>=1.6.0",
     "psycopg2>=2.9.11",
     "pydantic>=2.12.4",
+    "python-dateutil>=2.9.0.post0",
     "python-multipart>=0.0.20",
+    "slowapi>=0.1.9",
     "sqlalchemy>=2.0.44",
     "stripe>=14.0.1",
+    "uvicorn[standard]>=0.38.0",
 ]
