@@ -167,12 +167,45 @@ def verify_gumroad_signature(raw_body: bytes, signature: Optional[str]) -> bool:
         return False
 
 # --- HELPER: CREDIT SYSTEM ---
-def check_and_decrement_credits(user_id: str, db: Session) -> int:
+def check_credits(user_id: str, db: Session) -> int:
+    """
+    Checks if user has credits available without decrementing.
+    Returns the current credit count.
+    Creates a new user with FREE_CREDITS if they don't exist.
+    """
+    try:
+        user = db.scalar(
+            select(User)
+            .where(User.id == user_id)
+        )
+        
+        if not user:
+            user = User(id=user_id, credits=FREE_CREDITS)
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+            logger.info(f"Created new user {user_id} with {FREE_CREDITS} free credits")
+
+        if user.credits <= 0:
+            raise HTTPException(
+                status_code=403, 
+                detail=f"No credits remaining. You have 0 credits. Purchase more credits to continue."
+            )
+
+        return user.credits
+    except HTTPException:
+        raise  
+    except Exception as e:
+        logger.error(f"Error checking credits for user {user_id}: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to check credits. Please try again.")
+
+
+def decrement_credits(user_id: str, db: Session) -> int:
     """
     Decrements user's credits by 1 and returns remaining credits.
-    Credits never expire - they last until used.
+    Should only be called AFTER successful generation.
     
-    Uses database transaction to prevent race conditions.
+    Uses database transaction with row locking to prevent race conditions.
     """
     try:
         user = db.scalar(
@@ -182,6 +215,7 @@ def check_and_decrement_credits(user_id: str, db: Session) -> int:
         )
         
         if not user:
+            # This shouldn't happen if check_credits was called first, but handle it
             user = User(id=user_id, credits=FREE_CREDITS)
             db.add(user)
             db.flush()
@@ -199,13 +233,13 @@ def check_and_decrement_credits(user_id: str, db: Session) -> int:
         db.commit()
         db.refresh(user)
         
-        logger.info(f"Credits updated for user {user_id}: {old_credits} -> {user.credits} (remaining: {user.credits})")
+        logger.info(f"Credits decremented for user {user_id}: {old_credits} -> {user.credits} (remaining: {user.credits})")
         return user.credits
     except HTTPException:
         raise  
     except Exception as e:
         db.rollback()
-        logger.error(f"Error in check_and_decrement_credits for user {user_id}: {e}", exc_info=True)
+        logger.error(f"Error decrementing credits for user {user_id}: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail="Failed to update credits. Please try again.")
 
 
@@ -223,18 +257,21 @@ def health_check(request: Request):
 def generate_seo_assets(payload: SeoRequest, db: Database, request: Request):
     logger.info(f"Generating SEO assets for user {payload.user_id}")
     
+    # Step 1: Check credits (without decrementing) - fail early if no credits
     try:
-        remaining_credits = check_and_decrement_credits(payload.user_id, db)
+        current_credits = check_credits(payload.user_id, db)
     except HTTPException:
         raise
     except Exception as e:
         logger.error(f"Failed to check credits for user {payload.user_id}: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail="Failed to check credits. Please try again.")
 
+    # Step 2: Validate request
     if not any([payload.include_title, payload.include_description, payload.include_tags, payload.include_alt_text, payload.include_file_name]):
         logger.warning(f"User {payload.user_id} attempted generation without selecting any assets")
         raise HTTPException(status_code=400, detail="Select at least one asset.")
 
+    # Step 3: Attempt AI generation (credits NOT deducted yet)
     llm = ChatOpenAI(
         api_key=MY_API_KEY, 
         model="gpt-4o-mini", 
@@ -254,19 +291,32 @@ def generate_seo_assets(payload: SeoRequest, db: Database, request: Request):
 
     try:
         result = structured_llm.invoke(messages)
-        result.remaining_credits = remaining_credits
-        
-        if not payload.include_title: result.meta_title = None
-        if not payload.include_description: result.meta_description = None
-        if not payload.include_alt_text: result.alt_text = None
-        if not payload.include_file_name: result.file_name = None
-        if not payload.include_tags: result.tags = []
-        
-        logger.info(f"Successfully generated SEO assets for user {payload.user_id}, remaining credits: {remaining_credits}")
-
     except Exception as exc:
+        # Generation failed - do NOT deduct credits
         logger.error(f"AI generation failed for user {payload.user_id}: {exc}", exc_info=True)
         raise HTTPException(status_code=502, detail=f"AI Generation failed: {str(exc)}")
+
+    # Step 4: Only decrement credits AFTER successful generation
+    try:
+        remaining_credits = decrement_credits(payload.user_id, db)
+    except HTTPException:
+        # This shouldn't happen since we checked credits earlier, but handle it
+        raise
+    except Exception as e:
+        # If decrement fails, we've already generated the result, so log error but return result
+        logger.error(f"Failed to decrement credits for user {payload.user_id} after successful generation: {e}", exc_info=True)
+        remaining_credits = current_credits - 1  # Best guess, but log the issue
+    
+    # Step 5: Set response fields
+    result.remaining_credits = remaining_credits
+    
+    if not payload.include_title: result.meta_title = None
+    if not payload.include_description: result.meta_description = None
+    if not payload.include_alt_text: result.alt_text = None
+    if not payload.include_file_name: result.file_name = None
+    if not payload.include_tags: result.tags = []
+    
+    logger.info(f"Successfully generated SEO assets for user {payload.user_id}, remaining credits: {remaining_credits}")
 
     return result
 

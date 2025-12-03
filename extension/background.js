@@ -1,7 +1,7 @@
 const MENU_ID = 'generateSeoArtifacts';
 
 // API Configuration
-const API_BASE = 'http://127.0.0.1:8000'; // TODO: UPDATE FOR PRODUCTION
+const API_BASE = 'https://seomate.onrender.com';
 
 const GUMROAD_LINK = "https://yourseomate.gumroad.com/l/credits"; 
 
