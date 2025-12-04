@@ -245,10 +245,10 @@ def decrement_credits(user_id: str, db: Session) -> int:
 
 
 # --- ENDPOINT 1: HEALTH CHECK ---
-@app.get("/health", response_class=JSONResponse)
-@limiter.limit("100/minute")
-def health_check(request: Request):
+@app.api_route("/health", methods=["GET", "HEAD"], response_class=JSONResponse)
+def health_check():
     return {"status": "ok"}
+
 
 
 # --- ENDPOINT 2: GENERATE SEO ---
