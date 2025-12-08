@@ -30,27 +30,20 @@ my_env = find_dotenv()
 load_dotenv(my_env)
 
 # --- CONFIGURATION ---
-ENVIRONMENT = os.getenv("ENVIRONMENT", "development").lower()
-IS_PRODUCTION = ENVIRONMENT == "production"
-
 MY_API_KEY = os.getenv("MY_API_KEY")
+if not MY_API_KEY:
+    raise ValueError("MY_API_KEY environment variable is required")
+
 GUMROAD_PRODUCT_PERMALINK = os.getenv("GUMROAD_PRODUCT_PERMALINK")
 GUMROAD_WEBHOOK_SECRET = os.getenv("GUMROAD_WEBHOOK_SECRET", "")
 
 # CORS Configuration - stricter in production
 ALLOWED_ORIGINS_RAW = os.getenv("ALLOWED_ORIGINS", "")
 if not ALLOWED_ORIGINS_RAW:
-    if IS_PRODUCTION:
-        raise ValueError("ALLOWED_ORIGINS must be set in production. Cannot use wildcard.")
     ALLOWED_ORIGINS = ["*"]  # Allow in dev only
 else:
     ALLOWED_ORIGINS = [origin.strip() for origin in ALLOWED_ORIGINS_RAW.split(",")]
-    if "*" in ALLOWED_ORIGINS and IS_PRODUCTION:
-        raise ValueError("Cannot use '*' in ALLOWED_ORIGINS in production. Set specific domains.")
 
-# Validate required environment variables
-if not MY_API_KEY:
-    raise ValueError("MY_API_KEY environment variable is required")
 
 # --- LOGGING SETUP ---
 log_dir = Path(__file__).parent / "logs"
@@ -127,45 +120,6 @@ class LicenseCheck(BaseModel):
     user_id: str
     license_key: str
 
-# --- HELPER: GUMROAD WEBHOOK VERIFICATION ---
-def verify_gumroad_signature(raw_body: bytes, signature: Optional[str]) -> bool:
-    """
-    Verify Gumroad webhook signature using HMAC-SHA256.
-    Gumroad sends the signature in the 'X-Gumroad-Signature' header.
-    
-    Note: Gumroad may not send signatures by default. If GUMROAD_WEBHOOK_SECRET
-    is set but no signature is provided, we allow the request with a warning
-    (for development/testing). In production, ensure Gumroad is configured
-    to send signatures.
-    """
-    if not GUMROAD_WEBHOOK_SECRET:
-        logger.warning("GUMROAD_WEBHOOK_SECRET not set, skipping signature verification")
-        return True  # Allow in development, but log warning
-    
-    if not signature:
-        if IS_PRODUCTION:
-            logger.error("Production: Rejecting webhook without signature. Gumroad must send signatures in production.")
-            return False  # Reject in production
-        logger.warning("Development: Allowing webhook without signature. This should not happen in production.")
-        return True  # Allow only in development  
-    
-    try:
-        expected_signature = hmac.new(
-            GUMROAD_WEBHOOK_SECRET.encode('utf-8'),
-            raw_body,
-            hashlib.sha256
-        ).hexdigest()
-        
-        is_valid = hmac.compare_digest(expected_signature, signature)
-        
-        if not is_valid:
-            logger.error("Invalid webhook signature - signatures do not match")
-        
-        return is_valid
-    except Exception as e:
-        logger.error(f"Error verifying webhook signature: {e}", exc_info=True)
-        return False
-
 # --- HELPER: CREDIT SYSTEM ---
 def check_credits(user_id: str, db: Session) -> int:
     """
@@ -215,7 +169,6 @@ def decrement_credits(user_id: str, db: Session) -> int:
         )
         
         if not user:
-            # This shouldn't happen if check_credits was called first, but handle it
             user = User(id=user_id, credits=FREE_CREDITS)
             db.add(user)
             db.flush()
@@ -305,7 +258,7 @@ def generate_seo_assets(payload: SeoRequest, db: Database, request: Request):
     except Exception as e:
         # If decrement fails, we've already generated the result, so log error but return result
         logger.error(f"Failed to decrement credits for user {payload.user_id} after successful generation: {e}", exc_info=True)
-        remaining_credits = current_credits - 1  # Best guess, but log the issue
+        remaining_credits = current_credits - 1
     
     # Step 5: Set response fields
     result.remaining_credits = remaining_credits
@@ -325,18 +278,7 @@ def generate_seo_assets(payload: SeoRequest, db: Database, request: Request):
 @limiter.limit("100/minute")  
 async def gumroad_webhook(request: Request, db: Database):
     raw_body = await request.body()
-    
-    signature = (
-        request.headers.get("X-Gumroad-Signature") or 
-        request.headers.get("x-gumroad-signature") or
-        request.headers.get("X-Gumroad-Signature-SHA256") or
-        request.headers.get("x-gumroad-signature-sha256")
-    )
-    
-    if not verify_gumroad_signature(raw_body, signature):
-        logger.error(f"Invalid webhook signature from IP {get_remote_address(request)}")
-        raise HTTPException(status_code=401, detail="Invalid webhook signature")
-    
+
     form_data = await request.form()
     
     event_type = form_data.get("event") or form_data.get("event_type") or "sale"

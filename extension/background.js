@@ -173,7 +173,7 @@ async function callBackend(payload) {
   const requestBody = {
     user_id: userId,
     image_url: context.imageUrl,  
-    page_title: context.pageTitle,  
+    page_title: null,  
     page_url: context.pageUrl,     
     keywords: context.keywords || [], 
     include_title: payload.includeTitle,
