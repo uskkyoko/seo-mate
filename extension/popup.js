@@ -102,6 +102,7 @@ function showApp(userInfo) {
 
   // Fetch fresh credits from DB — cached userInfo can be stale
   chrome.runtime.sendMessage({ action: 'refresh-credits' }, (response) => {
+    if (chrome.runtime.lastError) return; // service worker was sleeping, ignore
     if (response?.success && response.credits !== undefined) {
       updateCreditsDisplay(response.credits);
     }
