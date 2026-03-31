@@ -153,6 +153,21 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
 
+  if (message.action === 'refresh-credits') {
+    (async () => {
+      try {
+        const userInfo = await getCurrentUser();
+        if (!userInfo) { sendResponse({ success: false }); return; }
+        const response = await fetch(`${API_BASE}/api/credits/${userInfo.user_id}`);
+        const data = await response.json();
+        sendResponse({ success: true, credits: data.credits });
+      } catch {
+        sendResponse({ success: false });
+      }
+    })();
+    return true;
+  }
+
   if (message.action === 'get-history') {
     (async () => {
       try {

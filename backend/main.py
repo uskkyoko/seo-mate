@@ -343,6 +343,16 @@ def google_auth(payload: GoogleAuthRequest, db: Database, request: Request):
     )
 
 
+# --- ENDPOINT: GET CREDITS ---
+@app.get("/api/credits/{user_id}")
+@limiter.limit("60/minute")
+def get_credits(user_id: str, db: Database, request: Request):
+    user = db.scalar(select(User).where(User.id == user_id))
+    if not user:
+        return {"credits": FREE_CREDITS}
+    return {"credits": user.credits}
+
+
 # --- ENDPOINT: GENERATION HISTORY ---
 @app.get("/api/history/{user_id}")
 @limiter.limit("60/minute")

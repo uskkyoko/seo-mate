@@ -99,6 +99,13 @@ function showApp(userInfo) {
   appSection.style.display = 'block';
   updateUserHeader(userInfo);
   requestContext();
+
+  // Fetch fresh credits from DB — cached userInfo can be stale
+  chrome.runtime.sendMessage({ action: 'refresh-credits' }, (response) => {
+    if (response?.success && response.credits !== undefined) {
+      updateCreditsDisplay(response.credits);
+    }
+  });
 }
 
 function updateUserHeader(userInfo) {
