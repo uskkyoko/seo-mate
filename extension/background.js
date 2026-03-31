@@ -161,7 +161,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           sendResponse({ success: false, error: 'Not signed in' });
           return;
         }
-        const response = await fetch(`${API_BASE}/api/history/${userInfo.user_id}?limit=20`);
+        const response = await fetch(`${API_BASE}/api/history/${userInfo.user_id}`);
         if (!response.ok) throw new Error('Failed to fetch history');
         const data = await response.json();
         sendResponse({ success: true, generations: data.generations });

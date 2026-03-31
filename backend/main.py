@@ -346,8 +346,8 @@ def google_auth(payload: GoogleAuthRequest, db: Database, request: Request):
 # --- ENDPOINT: GENERATION HISTORY ---
 @app.get("/api/history/{user_id}")
 @limiter.limit("60/minute")
-def get_history(user_id: str, db: Database, request: Request, limit: int = 20):
-    """Returns the most recent generations for a user (max 50)."""
+def get_history(user_id: str, db: Database, request: Request):
+    """Returns the 3 most recent generations for a user."""
     user = db.scalar(select(User).where(User.id == user_id))
     if not user:
         return {"generations": []}
@@ -356,7 +356,7 @@ def get_history(user_id: str, db: Database, request: Request, limit: int = 20):
         select(Generation)
         .where(Generation.user_id == user_id)
         .order_by(Generation.created_at.desc())
-        .limit(min(limit, 50))
+        .limit(3)
     ).all()
 
     return {
@@ -440,7 +440,8 @@ def generate_seo_assets(payload: SeoRequest, db: Database, request: Request):
 
     result.remaining_credits = remaining_credits
 
-    # Step 6: Save generation to history
+    # Step 6: Save generation to history, keep only the 3 most recent
+    HISTORY_LIMIT = 3
     try:
         generation = Generation(
             user_id=payload.user_id,
@@ -452,6 +453,21 @@ def generate_seo_assets(payload: SeoRequest, db: Database, request: Request):
             tags=json.dumps(result.tags) if result.tags else None
         )
         db.add(generation)
+        db.flush()  # Get the new row's id before pruning
+
+        # Delete oldest rows beyond the limit
+        recent_ids = db.scalars(
+            select(Generation.id)
+            .where(Generation.user_id == payload.user_id)
+            .order_by(Generation.created_at.desc())
+            .limit(HISTORY_LIMIT)
+        ).all()
+
+        db.query(Generation).filter(
+            Generation.user_id == payload.user_id,
+            Generation.id.notin_(recent_ids)
+        ).delete(synchronize_session=False)
+
         db.commit()
     except Exception as e:
         # Non-fatal: log and continue
