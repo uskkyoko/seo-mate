@@ -8,7 +8,7 @@ httpx
 stripe
 sqlalchemy
 alembic
-psycopg2
+psycopg2-binary
 python-multipart
 slowapi
 uvicorn[standard]

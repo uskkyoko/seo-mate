@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: seomate
+      POSTGRES_USER: seomate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seomate -d seomate"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://seomate:${POSTGRES_PASSWORD:-local-only-password}@db:5432/seomate
+      MY_API_KEY: ${MY_API_KEY:?Set MY_API_KEY in your shell or .env}
+      GUMROAD_PRODUCT_ID: ${GUMROAD_PRODUCT_ID:-}
+      GUMROAD_PRODUCT_PERMALINK: ${GUMROAD_PRODUCT_PERMALINK:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-*}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres_data:

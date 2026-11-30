@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "SEOMate",
   "version": "1.2.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtHRvUHDOxxZ75Sjnls4aVr+Gf41PZra+rPIHwBD+96vIulFxMUPERcikWybBtcvGRLJaca/9v2SDQNOMF/A7wA4R0abfGYxdaivndDlZa68FOfH4kf54WXgD3W5oUDpFRALqZK1IuY88lFIUle5RoSfW0dzm/7BaE2ytqIXOpIO1bwLwmis2OhHf4FqmeGAgeiV6LwNhwvQNb69Mj6Q7MOi7Gvmw2sKxL9IG7Bjo7KV6arDhgFDkhnDEFrnpYHihXy26F+md/I3Le7P2xwEtKnSRk39swqmOZX57xdQ1UOZiJMT4jq2VSCe1qiX3gnTo4f7o/rIr5+8axq2AqLkyKQIDAQAB",
   "description": "AI-powered tool that generates SEO-optimized titles, descriptions, tags for images and web content.",
   "background": {
     "service_worker": "background.js"
