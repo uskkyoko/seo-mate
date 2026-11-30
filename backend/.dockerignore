@@ -3,7 +3,5 @@
 __pycache__
 *.py[cod]
 logs
-alembic
-alembic.ini
 tests
 .git
