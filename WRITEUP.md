@@ -18,7 +18,7 @@ Terraform provisions a three-node kind cluster; Kubernetes YAML defines two API 
 - **Terraform:** attach `terraform plan` output showing `No changes` after a successful apply, plus the full `terraform destroy` output: [attach terminal capture].
 - **Availability:** attach recording or terminal capture of repeated requests during pod deletion or node drain. Measured interruption: [record observed duration and request results]. Do not invent a result.
 - **Image:** attach actual `docker image ls` output and size: [record output].
-- **Git process:** link the reviewed and merged pull request with a substantive review comment: [add PR URL]. The PR needs an actual peer review and merge before it satisfies the collaboration requirement.
+- **Git process:** this work is in [PR #1](https://github.com/uskkyoko/seo-mate/pull/1). It still needs an actual peer review, a substantive review comment, and a merge before it satisfies the collaboration requirement.
 
 ## Cost and operations
 
