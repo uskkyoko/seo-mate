@@ -13,7 +13,7 @@ flowchart LR
   A2 --> DB
   A1 --> AI[OpenAI API]
   A2 --> AI
-  Git[GitHub push / PR] --> CI[GitHub Actions: lint, compile check, image]
+  Git[GitHub push / PR] --> CI[GitHub Actions: lint, compile, API smoke test, image]
   CI --> GHCR[GHCR]
   TF[Terraform] --> Kind[3-node kind cluster]
   GHCR --> Kind

@@ -30,8 +30,6 @@ load_dotenv(my_env)
 
 # --- CONFIGURATION ---
 MY_API_KEY = os.getenv("MY_API_KEY")
-if not MY_API_KEY:
-    raise ValueError("MY_API_KEY environment variable is required")
 
 GUMROAD_PRODUCT_PERMALINK = os.getenv("GUMROAD_PRODUCT_PERMALINK")
 GUMROAD_PRODUCT_ID = os.getenv("GUMROAD_PRODUCT_ID", "")  # From product Content page → License Key module
@@ -390,6 +388,9 @@ def get_history(user_id: str, db: Database, request: Request):
 @app.post("/api/seo/generate", response_model=SeoResponse)
 @limiter.limit("30/minute")
 def generate_seo_assets(payload: SeoRequest, db: Database, request: Request):
+    if not MY_API_KEY:
+        raise HTTPException(status_code=503, detail="MY_API_KEY is not configured.")
+    
     logger.info(f"Generating SEO assets for user {payload.user_id}")
 
     # Step 1: Check credits — fail early
